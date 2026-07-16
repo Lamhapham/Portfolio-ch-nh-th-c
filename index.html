@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Họ và Tên] — Portfolio Kỹ thuật số</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FFF6F8;
+    --bg-soft: #FDEAF0;
+    --card: #FFFFFF;
+    --rose: #E85D8A;
+    --rose-deep: #B23A5D;
+    --plum: #3D2C35;
+    --plum-soft: #7A5C68;
+    --gold: #D9A86C;
+    --line: #F3D3DE;
+    --shadow: 0 20px 50px -20px rgba(178,58,93,0.25);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--plum);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Playfair Display', serif;
+    color: var(--rose-deep);
+    letter-spacing:0.01em;
+  }
+
+  ::selection{ background: var(--rose); color:#fff; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .editable{
+    outline: 1.5px dashed rgba(178,58,93,0.35);
+    outline-offset:4px;
+    border-radius:8px;
+    transition: outline-color .2s ease, background .2s ease;
+    cursor:text;
+  }
+  .editable:hover, .editable:focus{
+    outline-color: var(--rose);
+    background: rgba(232,93,138,0.06);
+  }
+
+  /* ---------- petals ---------- */
+  #petals{
+    position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden;
+  }
+  .petal{
+    position:absolute; top:-40px;
+    width:14px; height:14px;
+    background: linear-gradient(135deg, var(--rose), #F6B6CC);
+    border-radius: 0 60% 0 60%;
+    opacity:.65;
+    animation-name: fall, sway;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+  }
+  @keyframes fall{
+    to{ transform: translateY(105vh) rotate(360deg); }
+  }
+  @keyframes sway{
+    0%,100%{ margin-left:0px; }
+    50%{ margin-left:40px; }
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 6%;
+    background: rgba(255,246,248,0.7);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    transition: padding .3s ease;
+  }
+  .logo{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size: 1.25rem;
+    color: var(--rose-deep);
+  }
+  nav ul{
+    list-style:none; display:flex; gap: 36px;
+  }
+  nav a{
+    font-size:.92rem; font-weight:500; color: var(--plum-soft);
+    position:relative; padding-bottom:4px;
+  }
+  nav a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:2px;
+    background: var(--rose); transition: width .3s ease;
+  }
+  nav a.active, nav a:hover{ color: var(--rose-deep); }
+  nav a.active::after, nav a:hover::after{ width:100%; }
+
+  .nav-toggle{ display:none; }
+
+  /* ---------- hero ---------- */
+  section{ position:relative; z-index:2; padding: 140px 6% 100px; }
+
+  .hero{
+    min-height: 92vh;
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items:center;
+    gap: 60px;
+    padding-top: 160px;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:.78rem; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--rose); font-weight:600; margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:''; width:24px; height:1px; background: var(--rose);
+  }
+  .hero h1{
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height:1.08;
+    margin-bottom: 20px;
+  }
+  .hero h1 span{
+    background: linear-gradient(100deg, var(--rose) 10%, var(--gold) 90%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.lead{
+    font-size:1.08rem; color: var(--plum-soft); max-width:520px; margin-bottom:32px;
+  }
+  .goal-tags{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:36px; }
+  .goal-tags span{
+    padding:8px 16px; border-radius:999px;
+    background: var(--card); border:1px solid var(--line);
+    font-size:.85rem; color: var(--rose-deep); font-weight:500;
+  }
+  .btn-row{ display:flex; gap:16px; flex-wrap:wrap; }
+  .btn{
+    padding: 14px 28px; border-radius: 999px; font-weight:600; font-size:.92rem;
+    display:inline-flex; align-items:center; gap:8px;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .btn-primary{
+    background: linear-gradient(120deg, var(--rose), var(--rose-deep));
+    color:#fff; box-shadow: var(--shadow);
+  }
+  .btn-ghost{
+    border: 1.5px solid var(--rose); color: var(--rose-deep);
+  }
+  .btn:hover{ transform: translateY(-3px); }
+
+  .hero-portrait{
+    position:relative; justify-self:center;
+  }
+  .portrait-ring{
+    width: 320px; height: 320px; border-radius: 50%;
+    background: linear-gradient(160deg, var(--bg-soft), #fff);
+    border: 2px dashed var(--rose);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    animation: floaty 6s ease-in-out infinite;
+  }
+  @keyframes floaty{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-14px);} }
+  .portrait-inner{
+    width:88%; height:88%; border-radius:50%;
+    background: var(--card);
+    display:flex; align-items:center; justify-content:center;
+    text-align:center; color: var(--plum-soft); font-size:.85rem; padding:20px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .deco-dot{
+    position:absolute; border-radius:50%;
+    background: var(--gold); opacity:.5;
+  }
+  .deco-dot.d1{ width:18px; height:18px; top:10px; right:20px; }
+  .deco-dot.d2{ width:10px; height:10px; bottom:30px; left:0px; background:var(--rose); }
+
+  .scroll-cue{
+    position:absolute; bottom: 40px; left:6%;
+    display:flex; align-items:center; gap:10px;
+    font-size:.8rem; color: var(--plum-soft); letter-spacing:.05em;
+  }
+  .scroll-cue .line{
+    width:1px; height:34px; background: linear-gradient(var(--rose), transparent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
+
+  /* ---------- section heading ---------- */
+  .sec-head{ max-width:640px; margin-bottom:56px; }
+  .sec-head .eyebrow{ margin-bottom:12px; }
+  .sec-head h2{ font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin-bottom:14px; }
+  .sec-head p{ color: var(--plum-soft); }
+
+  /* ---------- reveal ---------- */
+  .reveal{ opacity:0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.show{ opacity:1; transform:translateY(0); }
+
+  /* ---------- projects ---------- */
+  .project-grid{ display:flex; flex-direction:column; gap:22px; }
+  .project-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 30px 32px;
+    display:grid; grid-template-columns: 90px 1fr;
+    gap: 24px;
+    position:relative;
+    overflow:hidden;
+    transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+  }
+  .project-card::before{
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(500px 160px at 0% 0%, rgba(232,93,138,0.07), transparent 60%);
+    opacity:0; transition:opacity .35s ease;
+  }
+  .project-card:hover{
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+    border-color: var(--rose);
+  }
+  .project-card:hover::before{ opacity:1; }
+  .p-index{
+    font-family:'Playfair Display', serif;
+    font-size:2.1rem; color: var(--rose); opacity:.55; font-weight:600;
+  }
+  .p-body h3{ font-size:1.18rem; margin-bottom:6px; color: var(--plum); }
+  .p-body .p-sub{ color: var(--rose-deep); font-size:.86rem; font-weight:600; margin-bottom:10px; }
+  .p-body p{ color: var(--plum-soft); font-size:.94rem; margin-bottom:14px; }
+  .p-links{ display:flex; gap:14px; flex-wrap:wrap; }
+  .p-links a{
+    font-size:.82rem; font-weight:600; color: var(--rose-deep);
+    border-bottom: 1.5px solid var(--rose); padding-bottom:2px;
+  }
+  .p-links a:hover{ color: var(--rose); }
+
+  .gallery{ display:flex; gap:10px; overflow-x:auto; padding: 4px 2px 10px; margin-bottom:6px; }
+  .gallery img{
+    width:120px; height:88px; object-fit:cover; border-radius:12px;
+    border:1px solid var(--line); cursor:zoom-in; flex:0 0 auto;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .gallery img:hover{ transform: scale(1.06); border-color: var(--rose); }
+
+  #lightbox{
+    position:fixed; inset:0; background:rgba(61,44,53,0.85);
+    display:none; align-items:center; justify-content:center; z-index:200;
+    padding: 5vh 5vw; cursor:zoom-out;
+  }
+  #lightbox.open{ display:flex; }
+  #lightbox img{ max-width:100%; max-height:90vh; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.4); }
+
+  @media (max-width: 600px){
+    .project-card{ grid-template-columns: 1fr; }
+    .p-index{ font-size:1.6rem; }
+  }
+
+  /* ---------- summary ---------- */
+  .summary-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+  }
+  .summary-card{
+    background: linear-gradient(165deg, #fff, var(--bg-soft));
+    border:1px solid var(--line); border-radius:22px; padding:28px;
+    min-height: 220px; display:flex; flex-direction:column; gap:12px;
+    transition: transform .3s ease;
+  }
+  .summary-card:hover{ transform: translateY(-6px) rotate(-0.3deg); }
+  .summary-card .ico{
+    width:44px; height:44px; border-radius:50%;
+    background: var(--rose); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display', serif; font-weight:700;
+  }
+  .summary-card h3{ font-size:1.05rem; color: var(--plum); }
+  .summary-card p{ font-size:.92rem; color: var(--plum-soft); }
+
+  @media (max-width: 800px){
+    .summary-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding: 60px 6% 40px;
+    text-align:center;
+    border-top: 1px solid var(--line);
+    position:relative; z-index:2;
+  }
+  footer h3{ font-size:1.3rem; margin-bottom:10px; }
+  footer p{ color: var(--plum-soft); margin-bottom:22px; }
+  .socials{ display:flex; justify-content:center; gap:18px; margin-bottom:26px; }
+  .socials a{
+    width:42px; height:42px; border-radius:50%;
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    color: var(--rose-deep); font-size:.8rem; font-weight:700;
+    transition: background .25s ease, color .25s ease, transform .25s ease;
+  }
+  .socials a:hover{ background: var(--rose); color:#fff; transform: translateY(-3px); }
+  footer .fine{ font-size:.78rem; color: var(--plum-soft); opacity:.7; }
+
+  /* nav mobile */
+  @media (max-width: 860px){
+    nav ul{
+      position:fixed; top:64px; right:-100%; height:calc(100vh - 64px);
+      width: 240px; background: #fff; flex-direction:column; padding: 40px 30px;
+      transition: right .35s ease; box-shadow: -10px 0 30px rgba(0,0,0,.06);
+    }
+    nav ul.open{ right:0; }
+    .nav-toggle{
+      display:flex; flex-direction:column; gap:5px; cursor:pointer; z-index:60;
+    }
+    .nav-toggle span{ width:22px; height:2px; background: var(--rose-deep); border-radius:2px; }
+    .hero{ grid-template-columns: 1fr; text-align:center; padding-top:130px; }
+    .hero-portrait{ order:-1; }
+    .goal-tags, .btn-row{ justify-content:center; }
+    .hero p.lead{ margin-left:auto; margin-right:auto; }
+    .scroll-cue{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="petals"></div>
+
+<header>
+  <div class="logo editable" contenteditable="true">Phạm Lâm Hà</div>
+  <div class="nav-toggle" id="navToggle"><span></span><span></span><span></span></div>
+  <nav>
+    <ul id="navList">
+      <li><a href="#gioi-thieu" class="active">Giới thiệu</a></li>
+      <li><a href="#du-an">Dự án</a></li>
+      <li><a href="#tong-ket">Tổng kết</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ============ TRANG GIỚI THIỆU ============ -->
+<section id="gioi-thieu" class="hero">
+  <div class="hero-text reveal show">
+    <div class="eyebrow">Digital Portfolio</div>
+    <h1>Xin chào, em là<br><span class="editable" contenteditable="true">Phạm Lâm Hà</span></h1>
+    <p class="lead editable" contenteditable="true">
+      Sinh viên ngành Ngôn ngữ Đức (MSSV: 25041901) — yêu thích nghe nhạc và xem video về cuộc sống ở nước Đức.
+      Đây là nơi em tổng hợp hành trình học tập môn "Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo".
+    </p>
+    <div class="goal-tags">
+      <span class="editable" contenteditable="true">🎯 Mục tiêu: đạt chứng chỉ tiếng Đức B2 - C1 trong thời gian học đại học</span>
+      <span class="editable" contenteditable="true">💡 Định hướng: trở thành biên - phiên dịch tiếng Đức chuyên nghiệp</span>
+      <span class="editable" contenteditable="true">🌍 Mở rộng hiểu biết văn hóa Đức qua sách, phim và cộng đồng</span>
+      <span class="editable" contenteditable="true">🎓 Tích lũy kinh nghiệm thực tế qua thực tập tại Goethe-Institut / doanh nghiệp Đức</span>
+    </div>
+    <div class="btn-row">
+      <a href="#du-an" class="btn btn-primary">Xem dự án →</a>
+      <a href="#tong-ket" class="btn btn-ghost">Đọc tổng kết</a>
+    </div>
+  </div>
+
+  <div class="hero-portrait">
+    <div class="portrait-ring">
+      <div class="deco-dot d1"></div>
+      <div class="deco-dot d2"></div>
+      <div class="portrait-inner" style="padding:0; overflow:hidden;">
+        <img src="avatar.png" alt="Ảnh đại diện của Phạm Lâm Hà" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-cue"><div class="line"></div>Cuộn xuống</div>
+</section>
+
+<!-- ============ TRANG DỰ ÁN ============ -->
+<section id="du-an">
+  <div class="sec-head reveal">
+    <div class="eyebrow">02 — Trang dự án</div>
+    <h2>Các bài tập đã hoàn thành</h2>
+    <p class="editable" contenteditable="true">Tập hợp kết quả từ Bài 1 đến Bài 6, mỗi mục trình bày mục tiêu, quá trình thực hiện và sản phẩm cuối cùng.</p>
+  </div>
+
+  <div class="project-grid">
+
+    <div class="project-card reveal">
+      <div class="p-index">01</div>
+      <div class="p-body">
+        <h3 class="editable" contenteditable="true">Máy tính và các thiết bị ngoại vi — Thao tác cơ bản với tệp tin và thư mục</h3>
+        <div class="p-sub editable" contenteditable="true">Mục tiêu: Rèn luyện kỹ năng tạo, đổi tên, sao chép, di chuyển, xóa tệp tin và thư mục một cách thành thạo trên hệ điều hành Windows.</div>
+        <p class="editable" contenteditable="true">Quá trình thực hiện: Tạo thư mục & tệp tin → đổi tên → tạo thư mục con → sao chép (Copy/Paste) → di chuyển (Cut/Paste) → xóa vào Thùng rác → xóa vĩnh viễn (Shift+Delete) → khôi phục từ Recycle Bin.</p>
+        <div class="gallery">
+          <img src="img/bai1/bai1-01.png" alt="Bước 1">
+          <img src="img/bai1/bai1-02.png" alt="Bước 2">
+          <img src="img/bai1/bai1-03.png" alt="Bước 3">
+          <img src="img/bai1/bai1-04.png" alt="Bước 4">
+          <img src="img/bai1/bai1-05.png" alt="Bước 5">
+          <img src="img/bai1/bai1-06.png" alt="Bước 6">
+          <img src="img/bai1/bai1-07.png" alt="Bước 7">
+          <img src="img/bai1/bai1-08.png" alt="Bước 8">
+          <img src="img/bai1/bai1-09.png" alt="Bước 9">
+          <img src="img/bai1/bai1-10.png" alt="Bước 10">
+          <img src="img/bai1/bai1-11.png" alt="Bước 11">
+          <img src="img/bai1/bai1-12.png" alt="Bước 12">
+          <img src="img/bai1/bai1-13.png" alt="Bước 13">
+        </div>
+        <div class="p-links">
+          <a href="docs/bai1-thao-tac-tep-tin-thu-muc.docx" target="_blank">Tải file Word báo cáo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="p-index">02</div>
+      <div class="p-body">
+        <h3 class="editable" contenteditable="true">Khai thác dữ liệu và thông tin — Tìm kiếm & đánh giá thông tin học thuật</h3>
+        <div class="p-sub editable" contenteditable="true">Mục tiêu: Phát triển kỹ năng tìm kiếm và đánh giá thông tin học thuật từ các nguồn đáng tin cậy, với chủ đề "Ứng dụng của ngôn ngữ học đối chiếu trong việc học tiếng Đức của sinh viên Việt Nam".</div>
+        <p class="editable" contenteditable="true">Quá trình thực hiện: Tìm kiếm qua Google Scholar, tạp chí chuyên ngành, sách NXB uy tín (Oxford, Cambridge, Routledge) → thu thập 10 tài liệu → đánh giá độ tin cậy (tác giả, nguồn, phương pháp, trích dẫn, cập nhật) → trình bày danh mục theo chuẩn Harvard.</p>
+        <p class="editable" contenteditable="true">Kết luận: nguồn quốc tế uy tín (Oxford, Cambridge, Routledge) đáng tin cậy nhất; tài liệu trong nước cần bổ sung nghiên cứu cập nhật hơn.</p>
+        <div class="p-links">
+          <a href="docs/bai2-tim-kiem-danh-gia-nguon-hoc-thuat.docx" target="_blank">Tải báo cáo đầy đủ (Word)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="p-index">03</div>
+      <div class="p-body">
+        <h3 class="editable" contenteditable="true">Tổng quan về Trí tuệ nhân tạo — Viết Prompt hiệu quả</h3>
+        <div class="p-sub editable" contenteditable="true">Mục tiêu: Phát triển kỹ năng viết prompt hiệu quả để tận dụng tối đa khả năng của mô hình ngôn ngữ lớn trong học tập.</div>
+        <p class="editable" contenteditable="true">Quá trình thực hiện: Chọn 3 tác vụ (tóm tắt tài liệu, giải thích khái niệm, tạo câu hỏi ôn tập) → viết 3 phiên bản prompt mỗi tác vụ (cơ bản → cải tiến → nâng cao với Role, Chain-of-Thought, Few-shot) → thử nghiệm trên ChatGPT → so sánh độ chính xác, định dạng, khả năng ứng dụng.</p>
+        <p class="editable" contenteditable="true">Nguyên tắc rút ra: R-T-F (Role - Task - Format), dữ liệu đầu vào cụ thể, chia nhỏ yêu cầu, tinh chỉnh dần, dùng động từ mạnh và rõ ràng.</p>
+        <div class="gallery">
+          <img src="img/bai3/bai3-01.png" alt="Tác vụ 1 - kết quả 1">
+          <img src="img/bai3/bai3-02.png" alt="Tác vụ 1 - kết quả 2">
+          <img src="img/bai3/bai3-03.png" alt="Tác vụ 1 - kết quả 3">
+          <img src="img/bai3/bai3-04.png" alt="Tác vụ 2 - kết quả 1">
+          <img src="img/bai3/bai3-05.png" alt="Tác vụ 2 - kết quả 2">
+          <img src="img/bai3/bai3-06.png" alt="Tác vụ 2 - kết quả 3">
+          <img src="img/bai3/bai3-07.png" alt="Tác vụ 3 - kết quả 1">
+          <img src="img/bai3/bai3-08.png" alt="Tác vụ 3 - kết quả 2">
+          <img src="img/bai3/bai3-09.png" alt="Tác vụ 3 - kết quả 3">
+        </div>
+        <div class="p-links">
+          <a href="docs/bai3-viet-prompt-hieu-qua.docx" target="_blank">Tải báo cáo đầy đủ (Word)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="p-index">04</div>
+      <div class="p-body">
+        <h3 class="editable" contenteditable="true">Giao tiếp và hợp tác trong môi trường số</h3>
+        <div class="p-sub editable" contenteditable="true">Mục tiêu: Thành thạo các công cụ hợp tác trực tuyến và thể hiện năng lực quản lý, điều phối cá nhân trong dự án nhóm "AI trong ứng dụng vào đời sống sức khỏe sinh viên" (vai trò: Nhóm trưởng).</div>
+        <p class="editable" contenteditable="true">Quá trình thực hiện: Thiết lập nhóm & bảng tiến độ trên Google Sheets → giao nhiệm vụ, họp & chia sẻ màn hình trên Google Meet → triển khai, nhận xét, tag tên đồng đội → tổng hợp & lưu trữ có cấu trúc trên Google Drive → rà soát và hoàn thiện sản phẩm, tất cả trong 7 ngày.</p>
+        <p class="editable" contenteditable="true">Thách thức & giải pháp: bất đồng ý tưởng → biểu quyết bằng bảng ưu/nhược điểm trên Sheets; nhận xét bị rối → dùng Comment & tag email trực tiếp; áp lực deadline cuối → bật thông báo tự động khi thành viên hoàn thành.</p>
+        <div class="gallery">
+          <img src="img/bai4/bai4-01.png" alt="Ngày 1-2: Khởi tạo nhóm & bảng tiến độ">
+          <img src="img/bai4/bai4-02.png" alt="Ngày 1-2: Bảng tiến độ Google Sheets">
+          <img src="img/bai4/bai4-03.png" alt="Ngày 3: Họp Google Meet">
+          <img src="img/bai4/bai4-04.png" alt="Ngày 4: Triển khai công việc cá nhân">
+          <img src="img/bai4/bai4-05.png" alt="Ngày 5: Nhận xét & tag tên">
+          <img src="img/bai4/bai4-06.png" alt="Ngày 6: Tải sản phẩm lên Drive">
+          <img src="img/bai4/bai4-07.png" alt="Ngày 6: Tải sản phẩm lên Drive">
+          <img src="img/bai4/bai4-08.png" alt="Ngày 7: Sản phẩm cuối cùng">
+        </div>
+        <div class="p-links">
+          <a href="docs/bai4-giao-tiep-hop-tac-truc-tuyen.docx" target="_blank">Tải báo cáo đầy đủ (Word)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="p-index">05</div>
+      <div class="p-body">
+        <h3 class="editable" contenteditable="true">Sáng tạo nội dung số — Sử dụng AI tạo sinh để hỗ trợ sáng tạo nội dung</h3>
+        <div class="p-sub editable" contenteditable="true">Mục tiêu: Thành thạo việc sử dụng các công cụ AI tạo sinh để hỗ trợ sáng tạo nội dung số — dự án: infographic "5 cách học tiếng Đức hiệu quả cho người mới bắt đầu".</div>
+        <p class="editable" contenteditable="true">Quá trình thực hiện: ChatGPT xây dựng nội dung chính → Google Gemini tóm tắt còn ý ngắn gọn → DALL·E tạo hình minh họa → Canva AI thiết kế & hoàn thiện infographic (bố cục, màu sắc, biểu tượng, sửa lỗi chính tả).</p>
+        <p class="editable" contenteditable="true">Nhận xét về AI: ChatGPT cho nội dung đầy đủ nhưng còn tổng quát; Gemini rút gọn tốt nhưng đôi khi lược bỏ quá nhiều; DALL·E hình đẹp nhưng chữ trong ảnh hay sai/méo nên phải thêm chữ thủ công trong Canva; Canva AI giúp rút ngắn đáng kể thời gian thiết kế.</p>
+        <div class="gallery">
+          <img src="img/bai5/bai5-01.png" alt="Kết quả ChatGPT">
+          <img src="img/bai5/bai5-02.png" alt="Kết quả Gemini">
+          <img src="img/bai5/bai5-03.png" alt="Hình ảnh do DALL·E tạo ra">
+          <img src="img/bai5/bai5-04.jpeg" alt="Canva AI thiết kế">
+          <img src="img/bai5/bai5-05.png" alt="Quá trình chỉnh sửa thiết kế">
+          <img src="img/bai5/bai5-06.jpeg" alt="Infographic hoàn chỉnh">
+        </div>
+        <div class="p-links">
+          <a href="img/bai5/bai5-06.jpeg" target="_blank">Xem infographic hoàn chỉnh</a>
+          <a href="docs/bai5-sang-tao-noi-dung-so.docx" target="_blank">Tải báo cáo đầy đủ (Word)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="p-index">06</div>
+      <div class="p-body">
+        <h3 class="editable" contenteditable="true">An toàn và liêm chính học thuật — Sử dụng AI có trách nhiệm</h3>
+        <div class="p-sub editable" contenteditable="true">Mục tiêu: Phát triển kỹ năng sử dụng AI có trách nhiệm và đạo đức trong học tập và nghiên cứu, dựa trên chính sách AI của Trường Đại học Ngoại ngữ — ĐHQGHN (ULIS).</div>
+        <p class="editable" contenteditable="true">Quá trình thực hiện: Nghiên cứu chính sách AI của trường (VNU khuyến khích dùng AI hỗ trợ, cấm viết hộ bài/gian lận thi, có Turnitin phát hiện văn bản AI) → thực hành viết luận so sánh Modalpartikeln tiếng Đức với ChatGPT-4o & Perplexity (lập dàn ý → tìm ngữ liệu → lọc, kiểm chứng, trích dẫn minh bạch).</p>
+        <p class="editable" contenteditable="true">Bộ nguyên tắc cá nhân (6 nguyên tắc): 70/30 (AI tối đa 30%) · kiểm chứng kép · luôn khai báo khi dùng AI · không nhập dữ liệu nhạy cảm · AI là trợ lý không phải sếp · ưu tiên tư duy gốc trước khi hỏi AI.</p>
+        <div class="gallery">
+          <img src="img/bai6/bai6-01.png" alt="Dàn ý từ ChatGPT-4o">
+          <img src="img/bai6/bai6-02.png" alt="Ví dụ ngữ liệu từ AI">
+          <img src="img/bai6/bai6-03.png" alt="Infographic Sử dụng AI có trách nhiệm">
+        </div>
+        <div class="p-links">
+          <a href="img/bai6/infographic-ai-trach-nhiem.pdf" target="_blank">Xem infographic đầy đủ (PDF)</a>
+          <a href="docs/bai6-su-dung-ai-co-trach-nhiem.docx" target="_blank">Tải báo cáo đầy đủ (Word)</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ TRANG TỔNG KẾT ============ -->
+<section id="tong-ket">
+  <div class="sec-head reveal">
+    <div class="eyebrow">03 — Trang tổng kết</div>
+    <h2>Trải nghiệm & những điều đọng lại</h2>
+    <p class="editable" contenteditable="true">Nhìn lại hành trình xây dựng Portfolio này — những gì em học được, tâm đắc, và những thử thách đã vượt qua.</p>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card reveal">
+      <div class="ico">1</div>
+      <h3 class="editable" contenteditable="true">Kiến thức & kỹ năng học được</h3>
+      <p class="editable" contenteditable="true">Qua 6 bài tập của môn học, em đã rèn được các kỹ năng số nền tảng: từ thao tác tệp tin/thư mục, tìm kiếm và đánh giá nguồn học thuật, viết prompt hiệu quả, đến sử dụng công cụ cộng tác trực tuyến và kết hợp nhiều công cụ AI tạo sinh để sáng tạo nội dung. Là sinh viên ngành Ngôn ngữ Đức, em thấy những kỹ năng này rất thiết thực cho định hướng trở thành biên - phiên dịch sau này — đặc biệt là khả năng dùng AI hỗ trợ tra cứu, dịch thuật nhưng vẫn giữ được sự chính xác và tư duy độc lập của bản thân.</p>
+    </div>
+    <div class="summary-card reveal">
+      <div class="ico">2</div>
+      <h3 class="editable" contenteditable="true">Điều tâm đắc nhất</h3>
+      <p class="editable" contenteditable="true">Em tâm đắc nhất với Bài 5, khi được tự tay kết hợp ChatGPT, Gemini, DALL·E và Canva AI để tạo ra một infographic hoàn chỉnh về chủ đề học tiếng Đức — vừa gắn với chuyên ngành, vừa cho em thấy rõ AI có thể hỗ trợ sáng tạo đến mức nào nếu biết cách sử dụng đúng. Bên cạnh đó, trải nghiệm làm Nhóm trưởng ở Bài 4 cũng giúp em tự tin hơn trong việc điều phối công việc và xử lý bất đồng khi làm việc nhóm trực tuyến.</p>
+    </div>
+    <div class="summary-card reveal">
+      <div class="ico">3</div>
+      <h3 class="editable" contenteditable="true">Thách thức đã vượt qua</h3>
+      <p class="editable" contenteditable="true">Khó khăn lớn nhất với em là cân bằng giữa việc tận dụng AI để tiết kiệm thời gian và giữ tính trung thực học thuật. Khi làm Bài 6, em nhận ra ranh giới giữa "hỗ trợ hợp lý" và "gian lận" khá mong manh nếu không có nguyên tắc rõ ràng. Việc tự đặt ra quy tắc 70/30 (ưu tiên chất xám cá nhân) và luôn kiểm chứng lại thông tin từ AI đã giúp em sử dụng công cụ này chủ động và có trách nhiệm hơn trong suốt quá trình học tập.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h3 class="editable" contenteditable="true">Em xin cảm ơn thầy/cô đã dành thời gian xem Portfolio này 🌸</h3>
+  <p class="editable" contenteditable="true">Em rất mong nhận được góp ý từ thầy/cô để hoàn thiện hơn.</p>
+  <div class="socials">
+    <a href="https://www.facebook.com/lam.ha.411089?locale=vi_VN" target="_blank" rel="noopener">Fb</a>
+    <a href="https://www.instagram.com/palpi.ah_mal/?hl=en" target="_blank" rel="noopener">Ig</a>
+  </div>
+  <p class="fine">© <span id="year"></span> — <span class="editable" contenteditable="true">[Họ và Tên]</span>. Portfolio môn Nhập môn Công nghệ số & Ứng dụng Trí tuệ nhân tạo.</p>
+</footer>
+
+<div id="lightbox"><img id="lightbox-img" src="" alt=""></div>
+
+<script>
+  // year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // petals
+  const petalContainer = document.getElementById('petals');
+  const PETAL_COUNT = 18;
+  for(let i=0;i<PETAL_COUNT;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const left = Math.random()*100;
+    const fallDur = 9 + Math.random()*8;
+    const swayDur = 3 + Math.random()*3;
+    const delay = Math.random()*10;
+    const size = 8 + Math.random()*10;
+    p.style.left = left+'vw';
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.animationDuration = fallDur+'s, '+swayDur+'s';
+    p.style.animationDelay = '-'+delay+'s, -'+(delay/2)+'s';
+    p.style.opacity = (0.3 + Math.random()*0.5).toFixed(2);
+    petalContainer.appendChild(p);
+  }
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el=>io.observe(el));
+
+  // nav active state + mobile toggle
+  const navLinks = document.querySelectorAll('nav a');
+  const sections = document.querySelectorAll('section[id]');
+  const setActive = ()=>{
+    let current = sections[0].id;
+    sections.forEach(sec=>{
+      const rect = sec.getBoundingClientRect();
+      if(rect.top <= 120) current = sec.id;
+    });
+    navLinks.forEach(a=>{
+      a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+    });
+  };
+  window.addEventListener('scroll', setActive);
+  setActive();
+
+  const navToggle = document.getElementById('navToggle');
+  const navList = document.getElementById('navList');
+  navToggle.addEventListener('click', ()=> navList.classList.toggle('open'));
+  navLinks.forEach(a=> a.addEventListener('click', ()=> navList.classList.remove('open')));
+
+  // lightbox
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  document.querySelectorAll('.gallery img').forEach(img=>{
+    img.addEventListener('click', ()=>{
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', ()=> lightbox.classList.remove('open'));
+</script>
+
+</body>
+</html>
